@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open in Grok Bot</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: #101116;
+      color: #f5f6ff;
+      font: 1rem/1.55 system-ui, sans-serif;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+    main { width: min(26rem, 86vw); }
+    h1 { font-size: 1.65rem; line-height: 1.25; }
+    p { color: #b7bbcb; }
+    a {
+      display: inline-block;
+      margin-top: .6rem;
+      padding: .85rem 1.4rem;
+      border-radius: .8rem;
+      background: #bcc4ff;
+      color: #131632;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    a:hover { background: #d4d9ff; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Open in Grok Bot</h1>
+    <p>This link needs a valid ID. For an agent, add <code>?id=&lt;agent-uuid&gt;</code> to the page URL. For settings or a vault, include <code>&amp;type=settings</code> or <code>&amp;type=vault</code> with the corresponding ID.</p>
+    <a hidden>Open in Grok Bot</a>
+  </main>
+  <script src="./redirect.js"></script>
+  <script>
+    const redirect = parseRedirect(window.location.search);
+    if (redirect) {
+      const target = redirect.name ? redirect.name + " in Grok Bot" : "Grok Bot";
+      document.querySelector("h1").textContent = "Opening " + target + "...";
+      document.querySelector("p").textContent = "Confirm the prompt if asked. If the app doesn’t open, try the button below.";
+      const button = document.querySelector("a");
+      button.textContent = "Open " + target;
+      button.href = redirect.deepLink;
+      button.hidden = false;
+      window.location.replace(redirect.deepLink);
+    }
+  </script>
+</body>
+</html>
