@@ -37,14 +37,16 @@
 <body>
   <main>
     <h1>Open in Grok Bot</h1>
-    <p>This link needs a valid ID. For an agent, add <code>?id=&lt;agent-uuid&gt;</code> to the page URL. For settings or a vault, include <code>&amp;type=settings</code> or <code>&amp;type=vault</code> with the corresponding ID. For Jump Desktop, use <code>?type=jump&amp;host=&lt;host&gt;</code> without an ID.</p>
+    <p>This link needs a valid ID. For an agent, add <code>?id=&lt;agent-uuid&gt;</code> to the page URL. For settings or a vault, include <code>&amp;type=settings</code> or <code>&amp;type=vault</code> with the corresponding ID. For Jump Desktop, use <code>?type=jump&amp;host=&lt;host&gt;</code> without an ID. For Bitwarden, use <code>?type=bitwarden</code>.</p>
     <a hidden>Open in Grok Bot</a>
   </main>
   <script src="./redirect.js"></script>
   <script>
     const redirect = parseRedirect(window.location.search);
     if (redirect) {
-      const app = redirect.deepLink.startsWith("jump://") ? "Jump Desktop" : "Grok Bot";
+      const app = redirect.deepLink.startsWith("jump://") ? "Jump Desktop"
+        : redirect.deepLink.startsWith("bitwarden://") ? "Bitwarden"
+        : "Grok Bot";
       document.title = "Open in " + app;
       const target = redirect.name ? redirect.name + " in " + app : app;
       document.querySelector("h1").textContent = "Opening " + target + "...";

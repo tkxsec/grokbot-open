@@ -81,3 +81,18 @@ test("Jump rejects invalid protocols, ports and password parameters", () => {
     "port=+1", "port=5900%26password=x", "password=", "password=x", "Pass%77ord=x",
   ]) assert.equal(parseRedirect("?type=jump&host=pc&" + option), null, option);
 });
+
+test("Bitwarden opens the app and keeps a sanitized label", () => {
+  assert.deepEqual(parseRedirect("?type=bitwarden"), {
+    deepLink: "bitwarden://", name: "",
+  });
+  assert.deepEqual(parseRedirect("?type=bitwarden&name=+OwnTracks%0A&extra=x"), {
+    deepLink: "bitwarden://", name: "OwnTracks",
+  });
+});
+
+test("Bitwarden rejects password parameters", () => {
+  for (const option of ["password=", "password=x", "Pass%77ord=x"]) {
+    assert.equal(parseRedirect("?type=bitwarden&" + option), null, option);
+  }
+});

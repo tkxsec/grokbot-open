@@ -38,10 +38,19 @@ function grokLink(params, type) {
   return `grokbot://app/v1/${type}?id=${id}`;
 }
 
+function bitwardenLink(params) {
+  for (const key of params.keys()) {
+    if (key.toLowerCase() === "password") return null;
+  }
+  return "bitwarden://";
+}
+
 function parseRedirect(search) {
   const params = new URLSearchParams(search);
   const type = params.get("type") ?? "agent";
-  const deepLink = type === "jump" ? jumpLink(params) : grokLink(params, type);
+  const deepLink = type === "jump" ? jumpLink(params)
+    : type === "bitwarden" ? bitwardenLink(params)
+    : grokLink(params, type);
   if (!deepLink) return null;
 
   const label = (params.get("name") ?? "").replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, "").trim();
