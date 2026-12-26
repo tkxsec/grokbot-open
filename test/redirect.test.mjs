@@ -49,3 +49,35 @@ test("rejects scheme and query injection in IDs and types", () => {
     assert.equal(parseRedirect(`?type=${value}&id=${uuid}`), null);
   }
 });
+
+test("Jump builds links with protocol defaults, custom ports and sanitized labels", () => {
+  for (const [host, options, protocol, port] of [
+    ["100.82.110.74", "", "vnc", 5900],
+    ["100.82.110.74", "&protocol=vnc&port=5900", "vnc", 5900],
+    ["PC-2.example.org", "&protocol=rdp", "rdp", 3389],
+    ["workstation", "&protocol=fluid", "fluid", 3389],
+    ["localhost", "&port=1", "vnc", 1],
+    ["255.0.1.2", "&protocol=rdp&port=65535", "rdp", 65535],
+  ]) {
+    assert.deepEqual(parseRedirect(`?type=jump&host=${host}${options}&name=+Live%0A&extra=x`), {
+      deepLink: `jump://?host=${host}&protocol=${protocol}&port=${port}`, name: "Live",
+    });
+  }
+});
+
+test("Jump rejects missing hosts, malformed addresses and injection", () => {
+  assert.equal(parseRedirect("?type=jump"), null);
+  for (const host of ["", "256.1.2.3", "127.1", "01.2.3.4", "::1", "bad_host",
+    "-pc", "pc-", "pc..org", "a".repeat(64), "https://pc", "pc/path", "me@pc",
+    "pc:5900", "pc?port=1", "pc&password=x", "pc#x", "pc\n", "pc x"]) {
+    assert.equal(parseRedirect("?type=jump&host=" + encodeURIComponent(host)), null, host);
+  }
+});
+
+test("Jump rejects invalid protocols, ports and password parameters", () => {
+  for (const option of [
+    "protocol=", "protocol=ssh", "protocol=VNC", "protocol=vnc%26password=x",
+    "port=", "port=0", "port=-1", "port=65536", "port=1.5", "port=1e2",
+    "port=+1", "port=5900%26password=x", "password=", "password=x", "Pass%77ord=x",
+  ]) assert.equal(parseRedirect("?type=jump&host=pc&" + option), null, option);
+});
